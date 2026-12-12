@@ -76,7 +76,7 @@ Create `rust-toolchain.toml` with channel `1.100.1-x86_64-pc-windows-msvc` on th
 
 - [x] **Step 3: Define the virtual Cargo workspace and shared dependency versions.**
 
-Create workspace members `apps/nav-desktop`, `crates/nav-core`, and `crates/nav-terminal`; resolver 3; edition 2024; minimum Rust version 1.100.1; shared exact dependency pins for GPUI, gpui_platform, and alacritty_terminal. Confirm actual crate metadata and feature names with `cargo info` before writing the dependency declarations. Do not guess platform feature flags.
+Create workspace members `apps/nav-desktop`, `crates/nav-core`, and `crates/nav-terminal`; resolver 3; edition 2024; minimum Rust version 1.100.1; record exact planned versions for GPUI, gpui_platform, and alacritty_terminal in workspace metadata during bootstrap; promote them to active workspace dependencies when their owning crates first consume them. Confirm actual crate metadata and feature names with `cargo info` before writing the dependency declarations. Do not guess platform feature flags.
 
 - [x] **Step 4: Add repository engineering policy and project documentation.**
 
@@ -111,25 +111,25 @@ Expected: pinned compiler is 1.100.1; workspace metadata resolves; origin and pu
 - `TerminalInput`: byte-oriented input command owned by Nav.
 - `TerminalSnapshot`: immutable display snapshot with dimensions, visible cell rows, cursor state, and scrollback metadata. Cell/style types must be Nav-owned.
 
-- [x] **Step 1: Write unit tests for valid and invalid terminal dimensions.**
+- [ ] **Step 1: Write unit tests for valid and invalid terminal dimensions.**
 
 Test non-zero columns/rows, zero columns, zero rows, and maximum supported u16 dimensions. Invalid dimensions must return an error, not panic.
 
-- [x] **Step 2: Run the focused tests and confirm failure.**
+- [ ] **Step 2: Run the focused tests and confirm failure.**
 
 Run: `cargo test -p nav-core`.
 
 Expected: tests fail because the crate/types are not implemented yet.
 
-- [x] **Step 3: Implement the smallest Nav-owned value types and state model.**
+- [ ] **Step 3: Implement the smallest Nav-owned value types and state model.**
 
 Implement the interfaces above. Keep the module pure Rust and avoid GPUI, Alacritty, OS handles, or process types.
 
-- [x] **Step 4: Add tests for session state transitions and event payloads.**
+- [ ] **Step 4: Add tests for session state transitions and event payloads.**
 
 Test legal lifecycle transitions, duplicate exit notification handling, and stable equality/identity semantics for `SessionId`.
 
-- [x] **Step 5: Run core tests and quality gates.**
+- [ ] **Step 5: Run core tests and quality gates.**
 
 Run: `cargo test -p nav-core`, `cargo clippy -p nav-core --all-targets -- -D warnings`.
 
@@ -156,29 +156,29 @@ Expected: all pass. Commit as `feat(core): add terminal domain contracts`.
 - `TerminalSessionHandle::shutdown() -> Result<(), TerminalError>`
 - `SessionEvents`: receiver/stream of Nav-owned `TerminalEvent`; implementation must coalesce high-frequency display updates.
 
-- [x] **Step 1: Inspect the pinned Alacritty API before coding the adapter.**
+- [ ] **Step 1: Inspect the pinned Alacritty API before coding the adapter.**
 
 Use Cargo registry source/docs to identify the exact `Term`, `TermMode`, `Config`, `EventLoop`, `tty`, and event-proxy APIs for version 0.26.0 on Windows and Unix. Record only the required API mapping in the adapter module documentation.
 
-- [x] **Step 2: Write tests for session lifecycle and fake backend behavior.**
+- [ ] **Step 2: Write tests for session lifecycle and fake backend behavior.**
 
 Test spawn failure, input forwarding, resize forwarding, output notification, process exit, repeated shutdown, and event receiver closure with a deterministic fake backend.
 
-- [x] **Step 3: Run tests to confirm failure.**
+- [ ] **Step 3: Run tests to confirm failure.**
 
 Run: `cargo test -p nav-terminal`.
 
 Expected: tests fail because session and backend interfaces are not implemented.
 
-- [x] **Step 4: Implement session orchestration and private Alacritty adapter.**
+- [ ] **Step 4: Implement session orchestration and private Alacritty adapter.**
 
 Keep Alacritty types private. Run PTY reads, parser updates, and process waits on a worker thread. Use bounded/coalesced notifications for display changes; never block the GPUI thread. Enforce a bounded scrollback policy.
 
-- [x] **Step 5: Add native PTY integration tests.**
+- [ ] **Step 5: Add native PTY integration tests.**
 
 On Windows, launch PowerShell (fallback to Windows PowerShell, then cmd); on Linux/macOS, launch configured `$SHELL` (fallback `/bin/sh`). Verify a deterministic command produces a known output, input reaches the process, resize is applied, exit is observed, and shutdown reaps the child.
 
-- [x] **Step 6: Run terminal tests on Windows and inspect Unix cfg paths.**
+- [ ] **Step 6: Run terminal tests on Windows and inspect Unix cfg paths.**
 
 Run: `cargo test -p nav-terminal`, then `cargo clippy -p nav-terminal --all-targets -- -D warnings`. Confirm Windows integration tests pass locally and Unix code compiles in CI. Commit as `feat(terminal): add cross-platform terminal sessions`.
 
@@ -200,27 +200,27 @@ Run: `cargo test -p nav-terminal`, then `cargo clippy -p nav-terminal --all-targ
 - `TerminalInputController`: translates GPUI keyboard/focus events into Nav-owned `TerminalInput` commands.
 - App composition root constructs the session and injects its handle into the view.
 
-- [x] **Step 1: Verify GPUI 0.3.0 application and platform APIs with a minimal compile spike.**
+- [ ] **Step 1: Verify GPUI 0.3.0 application and platform APIs with a minimal compile spike.**
 
 Use the official 0.3.0 quick-start and crate examples. Confirm the correct platform entry point and Windows/Linux/macOS feature flags from the published crate metadata. Do not copy the old 0.2.2 proof of concept without updating its API.
 
-- [x] **Step 2: Create the minimal GPUI application and test launch.**
+- [ ] **Step 2: Create the minimal GPUI application and test launch.**
 
 Create a window with a title of `Nav` and a neutral terminal surface. Run `cargo check -p nav-desktop`, then launch it locally to verify the native window opens.
 
-- [x] **Step 3: Add a terminal view state test.**
+- [ ] **Step 3: Add a terminal view state test.**
 
 Test snapshot replacement, cursor visibility, selection state, and viewport-to-terminal size calculation, including zero-sized/unmounted viewport handling.
 
-- [x] **Step 4: Implement terminal surface rendering.**
+- [ ] **Step 4: Implement terminal surface rendering.**
 
 Render visible rows only. Batch adjacent cells with equal style where practical. Do not create a GPUI element for each character. Apply changed-row updates and coalesce events to avoid full-screen work on every byte.
 
-- [x] **Step 5: Implement keyboard input, focus, resize, and clipboard.**
+- [ ] **Step 5: Implement keyboard input, focus, resize, and clipboard.**
 
 Map key events to terminal bytes using GPUI's platform APIs. Route copy/paste through the platform clipboard. Resize the terminal grid and PTY when the view's measured cell dimensions change; ignore transient zero-size layouts.
 
-- [x] **Step 6: Run UI tests and manual Windows verification.**
+- [ ] **Step 6: Run UI tests and manual Windows verification.**
 
 Run: `cargo test -p nav-desktop`, `cargo check --workspace`. Manually verify launch, command execution, interactive input, selection, copy/paste, scrolling, resize, and close.
 
@@ -234,23 +234,23 @@ Commit as `feat(ui): render interactive terminal in GPUI`.
 - Create: `apps/nav-desktop/tests/terminal_window.rs`
 - Modify: relevant core, terminal, and UI modules only where a failing test demonstrates a defect.
 
-- [x] **Step 1: Add deterministic terminal compatibility tests.**
+- [ ] **Step 1: Add deterministic terminal compatibility tests.**
 
 Feed byte streams covering ANSI colors, cursor movement, erase, line wrapping, alternate screen, Unicode wide/combining characters, and resize. Assert Nav-owned snapshots/cell state.
 
-- [x] **Step 2: Add stress tests for high-volume output and bounded memory.**
+- [ ] **Step 2: Add stress tests for high-volume output and bounded memory.**
 
 Simulate sustained output and assert event coalescing, bounded scrollback, and no unbounded notification growth.
 
-- [x] **Step 3: Add shutdown and error-path regression tests.**
+- [ ] **Step 3: Add shutdown and error-path regression tests.**
 
 Cover shell missing, spawn permission failure, process exits before first render, repeated close, and window close during active output.
 
-- [x] **Step 4: Establish initial performance baselines.**
+- [ ] **Step 4: Establish initial performance baselines.**
 
 Record PTY throughput, input-to-display latency, memory under sustained output, and resize responsiveness. Store reproducible methodology; do not claim arbitrary numeric performance targets without hardware context.
 
-- [x] **Step 5: Run full local quality gates.**
+- [ ] **Step 5: Run full local quality gates.**
 
 Run: `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --all-features -- -D warnings`, `cargo test --workspace`, `cargo check --workspace`.
 
@@ -264,27 +264,27 @@ Expected: all pass on Windows. Commit as `test: cover terminal compatibility and
 - Create: `deny.toml`
 - Modify: `README.md`, `CONTRIBUTING.md`, `docs/architecture/overview.md`
 
-- [x] **Step 1: Complete the GitHub Actions matrix.**
+- [ ] **Step 1: Complete the GitHub Actions matrix.**
 
 Run formatting, Clippy, unit tests, terminal compatibility tests, native PTY integration tests, and workspace checks on Windows, Ubuntu, and macOS.
 
-- [x] **Step 2: Add cargo-deny policy.**
+- [ ] **Step 2: Add cargo-deny policy.**
 
 Define allowed licenses, advisories, bans, and sources. Resolve policy findings explicitly; do not suppress warnings broadly.
 
-- [x] **Step 3: Add Dependabot for Cargo and GitHub Actions.**
+- [ ] **Step 3: Add Dependabot for Cargo and GitHub Actions.**
 
 Use grouped minor/patch updates where appropriate, but require CI before merging.
 
-- [x] **Step 4: Verify all platform jobs.**
+- [ ] **Step 4: Verify all platform jobs.**
 
 Expected: all three OS jobs green, including actual PTY interaction and clean child-process shutdown. Fix platform-specific failures with regression tests.
 
-- [x] **Step 5: Document Nav 0.1 build and run instructions.**
+- [ ] **Step 5: Document Nav 0.1 build and run instructions.**
 
 Document Windows MSVC setup, Linux system dependencies, macOS Xcode requirements, build/test commands, supported shell discovery, and known limitations.
 
-- [x] **Step 6: Review repository and prepare the first milestone.**
+- [ ] **Step 6: Review repository and prepare the first milestone.**
 
 Verify license, docs, CI, repository visibility, branch protections where available, and a clean working tree. Tag a release only after the owner approves the tested milestone.
 
