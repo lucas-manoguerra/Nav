@@ -101,35 +101,40 @@ Expected: pinned compiler is 1.100.1; workspace metadata resolves; origin and pu
 - Create: `crates/nav-core/src/terminal/size.rs`
 - Create: `crates/nav-core/src/terminal/session.rs`
 - Create: `crates/nav-core/src/terminal/event.rs`
+- Create: `crates/nav-core/src/terminal/input.rs`
+- Create: `crates/nav-core/src/terminal/snapshot.rs`
 - Create: `crates/nav-core/src/terminal/error.rs`
 
 **Interfaces:**
 - `TerminalSize::new(columns: u16, rows: u16) -> Result<TerminalSize, TerminalSizeError>`
 - `SessionId`: opaque, cloneable, hashable identifier.
 - `SessionState`: `Starting`, `Running`, `Exited { code: Option<i32> }`, `Failed`.
+- SessionLifecycle: validates legal state transitions, makes identical duplicate notifications idempotent, and rejects conflicting terminal transitions.
+- TerminalError: Nav-owned error kind and message, without backend or OS error types.
+- TerminalSnapshotError: typed validation failures for grid shape, cursor position, scrollback offset, and cell-width metadata.
 - `TerminalEvent`: Nav-owned output/state/exit/error notifications; no GPUI or Alacritty types.
 - `TerminalInput`: byte-oriented input command owned by Nav.
-- `TerminalSnapshot`: immutable display snapshot with dimensions, visible cell rows, cursor state, and scrollback metadata. Cell/style types must be Nav-owned.
+- `TerminalSnapshot`: immutable display snapshot with dimensions, visible cell rows, cursor state, and scrollback metadata. Cell/style types must be Nav-owned, including explicit wide-cell and continuation-cell semantics.
 
-- [ ] **Step 1: Write unit tests for valid and invalid terminal dimensions.**
+- [x] **Step 1: Write unit tests for valid and invalid terminal dimensions.**
 
 Test non-zero columns/rows, zero columns, zero rows, and maximum supported u16 dimensions. Invalid dimensions must return an error, not panic.
 
-- [ ] **Step 2: Run the focused tests and confirm failure.**
+- [x] **Step 2: Run the focused tests and confirm failure.**
 
 Run: `cargo test -p nav-core`.
 
 Expected: tests fail because the crate/types are not implemented yet.
 
-- [ ] **Step 3: Implement the smallest Nav-owned value types and state model.**
+- [x] **Step 3: Implement the smallest Nav-owned value types and state model.**
 
 Implement the interfaces above. Keep the module pure Rust and avoid GPUI, Alacritty, OS handles, or process types.
 
-- [ ] **Step 4: Add tests for session state transitions and event payloads.**
+- [x] **Step 4: Add tests for session state transitions and event payloads.**
 
-Test legal lifecycle transitions, duplicate exit notification handling, and stable equality/identity semantics for `SessionId`.
+Test legal lifecycle transitions, duplicate exit notification handling, SessionId identity/hash semantics, byte-preserving input, event payloads, and snapshot grid/cursor/scrollback/wide-cell invariants.
 
-- [ ] **Step 5: Run core tests and quality gates.**
+- [x] **Step 5: Run core tests and quality gates.**
 
 Run: `cargo test -p nav-core`, `cargo clippy -p nav-core --all-targets -- -D warnings`.
 
